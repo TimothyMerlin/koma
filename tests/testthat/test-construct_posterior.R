@@ -351,7 +351,7 @@ test_that("system_with_weights replaces the weights of the identities", {
 test_that("update_estimates_with_weights", {
   equations <-
     "consumption ~ gdp + consumption.L(1) + consumption.L(2),
-    investment ~ gdp + investment.L(1) + real_interest_rate,
+    investment ~ gdp + investment.L(1),
     current_account ~ current_account.L(1) + world_gdp,
     manufacturing ~ manufacturing.L(1) + world_gdp,
     service ~ service.L(1) + population + gdp,

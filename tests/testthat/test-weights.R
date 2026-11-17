@@ -1,7 +1,7 @@
 test_that("get_seq_weights", {
   equations <-
     "consumption ~ gdp + consumption.L(1) + consumption.L(2),
-    investment ~ gdp + investment.L(1) + real_interest_rate,
+    investment ~ gdp + investment.L(1),
     current_account ~ current_account.L(1) + world_gdp,
     manufacturing ~ manufacturing.L(1) + world_gdp,
     service ~ service.L(1) + population + gdp,
@@ -189,7 +189,7 @@ test_that("calculate_eq_weights computes fixed weights correctly", {
 
   equations <-
     "consumption ~ gdp + consumption.L(1) + consumption.L(2),
-    investment ~ gdp + investment.L(1) + real_interest_rate,
+    investment ~ gdp + investment.L(1),
     current_account ~ current_account.L(1) + world_gdp,
     manufacturing ~ manufacturing.L(1) + world_gdp,
     service ~ service.L(1) + population + gdp,
@@ -281,7 +281,7 @@ test_that("calculate_eq_weights uses the share of the chosen year", {
 test_that("calculate_eq_weights with negative weights", {
   equations <-
     "consumption ~ gdp + consumption.L(1) + consumption.L(2),
-    investment ~ gdp + investment.L(1) + real_interest_rate,
+    investment ~ gdp + investment.L(1),
     current_account ~ current_account.L(1) + world_gdp,
     manufacturing ~ manufacturing.L(1) + world_gdp,
     service ~ service.L(1) + population + gdp,
@@ -334,7 +334,7 @@ test_that("calculate_eq_weights with negative weights", {
 test_that("calculate_eq_weights with weights", {
   equations <-
     "consumption ~ gdp + consumption.L(1) + consumption.L(2),
-    investment ~ gdp + investment.L(1) + real_interest_rate,
+    investment ~ gdp + investment.L(1),
     current_account ~ current_account.L(1) + world_gdp,
     manufacturing ~ manufacturing.L(1) + world_gdp,
     service ~ service.L(1) + population + gdp,
@@ -452,7 +452,7 @@ test_that("update_identity_weights", {
 
   equations <-
     "consumption ~ gdp + consumption.L(1) + consumption.L(2),
-    investment ~ gdp + investment.L(1) + real_interest_rate,
+    investment ~ gdp + investment.L(1),
     current_account ~ current_account.L(1) + world_gdp,
     manufacturing ~ manufacturing.L(1) + world_gdp,
     service ~ service.L(1) + population + gdp,

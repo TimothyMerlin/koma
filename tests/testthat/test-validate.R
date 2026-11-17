@@ -649,6 +649,46 @@ test_that("validate_adjustments rejects malformed adjustments", {
   )
 })
 
+test_that("identities of exogenous variables cannot be contemporaneous regressors", {
+  exogenous <- c("lrate", "srate", "x")
+
+  expect_error(
+    system_of_equations(
+      "y ~ spread + x + y.L(1),
+      spread == 1*lrate - 1*srate",
+      exogenous
+    ),
+    "spread.*depends only on exogenous or lagged",
+    class = "rlang_error"
+  )
+
+  # Also through another identity of exogenous variables
+  expect_error(
+    system_of_equations(
+      "y ~ total + y.L(1),
+      spread == lrate - srate,
+      total == spread + x",
+      exogenous
+    ),
+    "total.*is a regressor in the equation of \"y\""
+  )
+
+  # Fine as a lagged regressor, without being a regressor, or when the
+  # identity contains a stochastic endogenous variable
+  expect_no_error(system_of_equations(
+    "y ~ spread.L(1) + x, spread == lrate - srate",
+    exogenous
+  ))
+  expect_no_error(system_of_equations(
+    "y ~ x + y.L(1), spread == lrate - srate",
+    exogenous
+  ))
+  expect_no_error(system_of_equations(
+    "y ~ x + y.L(1), z ~ gap + x, gap == y - lrate",
+    c("lrate", "x")
+  ))
+})
+
 test_that("validate_adjustments drops non-endogenous variables with one warning", {
   adjustments <- list(
     service = list(value = 0.5, horizon = 1),

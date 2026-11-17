@@ -129,7 +129,78 @@ validate_system_of_equations <- function(x) {
     call = rlang::caller_env()
   )
 
+  validate_exogenous_identity_regressors(x, call = rlang::caller_env())
+
   return(TRUE)
+}
+
+#' Validate that Identities of Exogenous Variables Are Not Regressors
+#'
+#' An identity whose right-hand side contains no stochastic endogenous
+#' variable at time `t` (only exogenous and lagged variables, or other such
+#' identities) is endogenous by construction but is an exact linear
+#' combination of the exogenous and lagged variables. Used as a contemporaneous
+#' regressor in a stochastic equation, its reduced-form residual is zero, and
+#' the estimation fails with a singular covariance matrix. Because this
+#' depends only on the specification, it is checked here.
+#'
+#' @param x A `koma_seq` object.
+#' @param call The environment from which the error is called.
+#' @keywords internal
+validate_exogenous_identity_regressors <- function(x,
+                                                   call = rlang::caller_env()) {
+  gamma <- x$character_gamma_matrix
+  identities <- names(x$identities)
+
+  # Identities that, directly or through other identities, depend on no
+  # stochastic endogenous variable at time t
+  exogenous_identities <- character()
+  repeat {
+    candidates <- setdiff(identities, exogenous_identities)
+    found <- Filter(function(id) {
+      components <- rownames(gamma)[gamma[, id] != "0" & rownames(gamma) != id]
+      all(components %in% exogenous_identities)
+    }, candidates)
+    if (length(found) == 0) break
+    exogenous_identities <- c(exogenous_identities, found)
+  }
+
+  stochastic <- setdiff(colnames(gamma), identities)
+  offending <- lapply(exogenous_identities, function(id) {
+    stochastic[gamma[id, stochastic] != "0"]
+  })
+  names(offending) <- exogenous_identities
+  offending <- Filter(length, offending)
+
+  if (length(offending) == 0) {
+    return(invisible(TRUE))
+  }
+
+  details <- vapply(names(offending), function(id) {
+    cli::format_inline(
+      "{.val {id}} ({.code {x$identities[[id]]$equation}}) is a regressor in
+      the equation{?s} of {.val {offending[[id]]}}."
+    )
+  }, character(1))
+  details <- gsub("\\{", "{{", details)
+  details <- gsub("\\}", "}}", details)
+  ids <- names(offending)
+
+  cli::cli_abort(
+    c(
+      "!" = "The identit{?y/ies} {.val {ids}} {?is/are} used as {?a/}
+      contemporaneous regressor{?s} but {?depends/depend} only on exogenous
+      or lagged variables.",
+      stats::setNames(details, rep("x", length(details))),
+      "i" = "Such an identity is an exact linear combination of the exogenous
+      and lagged variables, so it cannot be estimated as an endogenous
+      regressor (the system becomes singular).",
+      ">" = "Remove the identity and declare {.val {ids}} as
+      {?an exogenous variable/exogenous variables} instead, or use {?its/their} components directly as
+      regressors."
+    ),
+    call = call
+  )
 }
 
 #' Validate that Lagged Identities Are Not Collinear with Their Components

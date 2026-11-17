@@ -21,6 +21,7 @@
 
 ## Bug fixes
 
+* `system_of_equations()` now errors with a clear message when an identity of only exogenous or lagged variables, e.g. `spread == lrate - srate` with `lrate` and `srate` exogenous, is used as a contemporaneous regressor. Such a model cannot be estimated; before, `estimate()` failed with `system is computationally singular`. Declare the variable as exogenous instead (#153).
 * Models whose stochastic equations have only a constant, e.g. `a ~ 1, b ~ 1, c == 0.5*a + 0.5*b`, can now be estimated and forecast. Before, `estimate()` failed with `subscript out of bounds`, and `forecast()` failed with `object 'beta_tilde_matrix' not found` (#152).
 * `forecast()` no longer warns that identities with lagged components, e.g. `d == x - x.L(1)`, `could not be checked`. The forecast no longer recomputes the identities in each draw: the identities hold by construction. The forecasts themselves were correct (#150).
 * Forecasts with a ragged edge no longer fail for models without exogenous variables. Before, the fill of the missing periods failed with `cannot assign 'tsp' to zero-length vector` (#149).
