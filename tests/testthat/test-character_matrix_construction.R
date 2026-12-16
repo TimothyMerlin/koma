@@ -219,6 +219,25 @@ test_that("construct_beta_matrix does not match an exogenous variable in its lag
   expect_identical(result, expected_result)
 })
 
+test_that("construct_beta_matrix does not match an exogenous variable in its lag in an identity", {
+  equations <- c("y ~ constant + y.L(1)", "z == 0.5*y + 0.5*x.L(1)")
+  exogenous_variables <- c("constant", "y.L(1)", "x.L(1)", "x")
+
+  result <- construct_beta_matrix(equations, exogenous_variables)
+
+  expected_result <- matrix(
+    c(
+      "constant1", "0",
+      "beta1_2", "0",
+      "0", "theta_beta2_3",
+      "0", "0"
+    ),
+    nrow = 4, ncol = 2, byrow = TRUE,
+    dimnames = list(exogenous_variables, c("y", "z"))
+  )
+  expect_identical(result, expected_result)
+})
+
 test_that("construct_beta_matrix, with lagged identity component", {
   equations <- c(
     "consumption ~ constant + gdp + consumption.L(1) + consumption.L(2)",
