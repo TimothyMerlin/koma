@@ -91,9 +91,10 @@ construct_beta_matrix <- function(equations, exogenous_variables) {
       which_variable <- which(exogenous_variables %in% exogenous_variable)
 
       # Match exogenous variable exactly, even if it includes dots or
-      # parentheses.
+      # parentheses. A following dot starts a lag, e.g. x.L(1), which is not
+      # a match for x.
       escaped <- gsub("([.()])", "\\\\\\1", exogenous_variable)
-      pattern <- paste0("(^|[^[:alnum:]_])", escaped, "([^[:alnum:]_]|$)")
+      pattern <- paste0("(^|[^[:alnum:]_])", escaped, "([^[:alnum:]_.]|$)")
       if (grepl(pattern, equation, perl = TRUE)) {
         if (grepl("\\~", equation)) {
           # if exogenous is a constant
