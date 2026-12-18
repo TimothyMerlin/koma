@@ -150,7 +150,7 @@ Rules:
 ## 6. Equation-specific Tau
 
 You can override the default tau in your `gibbs_settings` for a single equation by appending `[tau = value]` after its equation.
-If the acceptance rate falls outside 30%-60 %, a warning is emitted.
+If the acceptance rate falls outside 20%–60%, a warning is emitted.
 
 ```r
 "consumption ~ constant + gdp + consumption.L(1) + consumption.L(2) [tau = 1.2]"
