@@ -1,4 +1,4 @@
-# koma (development version)
+# koma 0.4.2
 
 ## Breaking changes
 
@@ -14,14 +14,19 @@
 * New `residuals()` and `fitted()` methods for `koma_estimate` return the in-sample residuals and fitted values of the stochastic equations, at the mean or median of the coefficients and optionally with quantiles over the draws, e.g. `residuals(fit, probs = c(0.05, 0.95))` (#83).
 * `forecast()` gains `adjustments` to shift the residuals of stochastic equations over the forecast horizon (add-factors), either per period, e.g. `list(consumption = list(value = c(0.3, 0.2), horizon = 1:2))`, as a time series or by date, or decaying, e.g. `list(investment = list(value = 0.5, decay = 0.6))`. A decaying adjustment can start at the residual of the period before the forecast with `init = "last"`, e.g. `list(imports = list(init = "last", decay = 0.6))`. The result keeps the forecast without adjustments in `unadjusted` and the applied adjustments per variable and forecast period in `adjustments`. Adjustments cannot be combined with `restrictions`. See `vignette("koma-residual-adjustments")` (#136).
 * New `vignette("koma-annual-growth")` shows how to use year-over-year growth rates as regressors, e.g. year-over-year inflation in a wage equation, with an identity of qoq growth rates.
-* `small_open_economy` now runs until 2026 Q2, from a newer data vintage, so results computed with it change. It also contains the nominal series `nominal_consumption`, `nominal_investment` and `nominal_domestic_demand`. `vignette("koma-small-macro-model")` uses them for identity weights computed from data and compares the weights `"last"` and `"chain_linked"`.
 * Identities with weights computed from data can put the aggregate's weight on the left-hand side, e.g. `(nom_gdp)*gdp == (nom_cons)*cons + (nom_inv)*inv` instead of `gdp == (nom_cons/nom_gdp)*cons + (nom_inv/nom_gdp)*inv` (#116).
 * An equation can continue over several lines: a line that ends in `~`, `==`, `+`, `-` or `*` continues on the next line, e.g. `"y ==\n  0.5*a + 0.5*b"`. Before, a newline always ended the equation (#151).
-* `forecast()` is faster for large models with lags: the reduced form inverts Γ instead of the companion matrix, about 17 times faster for 150 equations with 4 lags. This matters most with `options$weights = "chain_linked"`, which computes the reduced form in every forecast period (#148).
+
+## Changed results
+
+The following changes affect the estimates or forecasts of affected models. Re-estimate them.
+
+* An exogenous variable that appears in an equation only with a lag, e.g. `x.L(1)` in `y ~ y.L(1) + x.L(1)`, is no longer also estimated with its contemporaneous value `x`. Before, the equation got an extra regressor `x`.
+* Density forecasts with a ragged edge now include the uncertainty of the filled periods. Each draw fills the periods before the forecast with its own coefficients and shocks, conditional on the observed values, instead of starting from one path filled with the mean coefficients. This includes periods filled by `estimate()`. The bands are wider, mostly at the start of the forecast. `options = list(approximate = TRUE)` fills once, as before (#144).
+* `small_open_economy` now runs until 2026 Q2, from a newer data vintage, so results computed with it change. It also contains the nominal series `nominal_consumption`, `nominal_investment` and `nominal_domestic_demand`. `vignette("koma-small-macro-model")` uses them for identity weights computed from data and compares the weights `"last"` and `"chain_linked"`.
 
 ## Bug fixes
 
-* An exogenous variable that appears in an equation only with a lag, e.g. `x.L(1)` in `y ~ y.L(1) + x.L(1)`, is no longer also estimated with its contemporaneous value `x`. Before, the equation got an extra regressor `x`, so results change for such models.
 * `system_of_equations()` now errors with a clear message when an identity of only exogenous or lagged variables, e.g. `spread == lrate - srate` with `lrate` and `srate` exogenous, is used as a contemporaneous regressor. Such a model cannot be estimated; before, `estimate()` failed with `system is computationally singular`. Declare the variable as exogenous instead (#153).
 * Models whose stochastic equations have only a constant, e.g. `a ~ 1, b ~ 1, c == 0.5*a + 0.5*b`, can now be estimated and forecast. Before, `estimate()` failed with `subscript out of bounds`, and `forecast()` failed with `object 'beta_tilde_matrix' not found` (#152).
 * `forecast()` no longer warns that identities with lagged components, e.g. `d == x - x.L(1)`, `could not be checked`. The forecast no longer recomputes the identities in each draw: the identities hold by construction. The forecasts themselves were correct (#150).
@@ -31,7 +36,6 @@
 * `estimate()` now errors early when the sample is too short for equations with flat priors, naming the equations and the degrees of freedom needed, and suggests informative priors. Before, this failed inside the sampler with `v must be >= dimension of S in rwish()`, or, with more regressors than observations, as a rank deficiency that blamed lagged identities (#85).
 * The annual annotations in `plot()` of a forecast now average the quarters (or months) of a year instead of summing them. For rate series such as interest rates (`method = "none"`) and for `method = "diff"`, the annotations were a multiple of the actual value, e.g. 4% for a rate of 1% in every quarter. Annual growth rates of level series (`diff_log`, `percentage`) are unchanged (#134).
 * Printing an estimate now shows the computed weights of identities with data-based weights, e.g. `gdp == 0.55 * consumption` instead of `gdp == (nom_consumption/nom_gdp) * consumption` (#93).
-* Density forecasts with a ragged edge now include the uncertainty of the filled periods. Each draw fills the periods before the forecast with its own coefficients and shocks, conditional on the observed values, instead of starting from one path filled with the mean coefficients. This includes periods filled by `estimate()`. The bands are wider, mostly at the start of the forecast. `options = list(approximate = TRUE)` fills once, as before (#144).
 * `estimate()` and `forecast()` no longer fail with `A = R %*% Omega %*% t(R) is singular` when a series ends earlier (ragged edge) and an identity and all its components are observed in the filled periods. The identity is then left out of the restrictions, since its components determine it (#145).
 * Restrictions on an identity and all its components in the same period now fail before the draws with an error that names the identity, its components and the horizon, instead of `A = R %*% Omega %*% t(R) is singular`. Restrict the identity or one of its components, not both (#145).
 * Identities with a variable and its own lag, e.g. `d == 1*x - 1*x.L(1)`, now get the right weights. Before, the weight of `x` was read from both terms, and `estimate()` failed with an unrelated error about `dates$dynamic_weights` (#146).
@@ -40,8 +44,11 @@
 ## Performance
 
 * Conditional forecasts only condition the shocks up to the last restricted period, so restrictions early in a long horizon are much faster, especially in large models. The forecasts are unchanged, except that density forecasts with `conditional_innov_method = "eigen"` give different draws for the same seed (the distribution is the same).
+* `forecast()` is faster for large models with lags: the reduced form inverts Γ instead of the companion matrix, about 17 times faster for 150 equations with 4 lags. This matters most with `options$weights = "chain_linked"`, which computes the reduced form in every forecast period (#148).
 
 # koma 0.4.1
+
+koma 0.4.1 was not released on CRAN; its changes are part of 0.4.2.
 
 ## Breaking changes
 
