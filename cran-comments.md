@@ -10,7 +10,10 @@ contemporaneous value, and adds new features. See NEWS.md for details.
 ## Test environments
 
 * local: macOS Tahoe 26.7.1 (aarch64-apple-darwin23), R 4.6.1
-* win-builder: R-devel
+* R-hub (R Consortium runners):
+  * linux: Ubuntu 26.04, R-devel (2026-12-17 r91109)
+  * macos-arm64: R-devel
+* win-builder: R-devel (2026-12-17 r91109 ucrt)
 
 ## R CMD check results
 
