@@ -46,7 +46,9 @@ is_ets(x)
     \code{ts.eps}.  It is also used to check consistency of \code{end - start},
     \code{frequency}, and the length of the time-series.}
 
-\item{...}{Additional attributes.}
+\item{...}{Additional attributes. If given, \code{series_type} must be \code{"level"}
+or \code{"rate"}, and \code{method} must be \code{"percentage"}, \code{"diff_log"}, \code{"none"} or
+an expression. Multivariate series also take one value per series.}
 
 \item{x}{An object to be coerced / checked.}
 }

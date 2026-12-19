@@ -363,6 +363,49 @@ test_that("ets as ets", {
   expect_equal(attributes(y), expected_attr)
 })
 
+test_that("ets and as_ets reject invalid series_type and method", {
+  ts_obj <- stats::ts(1:4, start = c(2020, 1), frequency = 4)
+  mts_obj <- stats::ts(matrix(1:8, ncol = 2), start = c(2020, 1), frequency = 4)
+
+  expect_error(ets(1:4, series_type = "levels"), "series_type.*levels")
+  expect_error(ets(1:4, method = "difflog"), "method.*difflog")
+  expect_error(as_ets(ts_obj, series_type = "levels"), "series_type.*levels")
+  expect_error(as_ets(ts_obj, method = "difflog"), "method.*difflog")
+
+  # a single series takes a single value
+  expect_error(as_ets(ts_obj, series_type = c("level", "rate")), "series_type")
+  expect_error(as_ets(ts_obj, method = NA), "method")
+
+  # every series of a multivariate series is checked
+  expect_error(as_ets(mts_obj, series_type = "levels"), "series_type.*levels")
+  expect_error(
+    as_ets(mts_obj, method = c("percentage", "difflog")), "method.*difflog"
+  )
+})
+
+test_that("ets and as_ets accept all valid series_type and method values", {
+  ts_obj <- stats::ts(1:4, start = c(2020, 1), frequency = 4)
+  mts_obj <- stats::ts(matrix(1:8, ncol = 2), start = c(2020, 1), frequency = 4)
+  expr <- expression(diff(x))
+
+  for (type in c("level", "rate")) {
+    expect_equal(attr(as_ets(ts_obj, series_type = type), "series_type"), type)
+  }
+  for (method in c("percentage", "diff_log", "none")) {
+    expect_equal(attr(as_ets(ts_obj, method = method), "method"), method)
+  }
+  expect_equal(attr(as_ets(ts_obj, method = expr), "method"), expr)
+  expect_null(attr(as_ets(ts_obj, method = NULL), "method"))
+
+  x <- as_ets(
+    mts_obj,
+    series_type = c("level", "rate"), method = list("none", expr)
+  )
+  expect_equal(attr(x, "series_type"), c("level", "rate"))
+  expect_equal(attr(x, "method"), list("none", expr))
+  expect_equal(attr(as_ets(mts_obj, method = expr), "method"), list(expr, expr))
+})
+
 test_that("ts rate and level", {
   # Create a multivariate time series in growth rate form
   ts_obj <- stats::ts(c(2, -1, 3, -2), frequency = 4, start = c(2019, 1))

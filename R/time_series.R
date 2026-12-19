@@ -9,7 +9,9 @@
 #' Coercing both operands to \code{koma_ts} avoids that warning.
 #'
 #'
-#' @param ... Additional attributes.
+#' @param ... Additional attributes. If given, `series_type` must be `"level"`
+#'   or `"rate"`, and `method` must be `"percentage"`, `"diff_log"`, `"none"` or
+#'   an expression. Multivariate series also take one value per series.
 #' @inheritParams stats::ts
 #' @return A koma_ts object.
 #'
@@ -53,11 +55,37 @@ new_ets <- function(x = stats::ts(), ...) {
   UseMethod("new_ets")
 }
 
+# Check the `series_type` or `method` of a single series
+validate_ets_attribute <- function(value, name) {
+  choices <- switch(name,
+    series_type = c("level", "rate"),
+    method = c("percentage", "diff_log", "none")
+  )
+  is_valid <- is.null(value) ||
+    (name == "method" && is.expression(value)) ||
+    (is.character(value) && length(value) == 1 && value %in% choices)
+
+  if (!is_valid) {
+    hint <- switch(name,
+      series_type = "Use {.val level} or {.val rate}.",
+      method = "Use {.val percentage}, {.val diff_log}, {.val none} or an
+      expression."
+    )
+    cli::cli_abort(c(
+      "x" = "Invalid {.arg {name}}: {.val {value}}.",
+      "i" = hint
+    ), call = NULL)
+  }
+}
+
 #' @importFrom stats is.ts
 #' @exportS3Method
 new_ets.ts <- function(x = stats::ts(), ...) {
   stopifnot(stats::is.ts(x))
   args <- list(...)
+  for (name in intersect(names(args), c("series_type", "method"))) {
+    validate_ets_attribute(args[[name]], name)
+  }
 
   ts_obj <- x
   class(ts_obj) <- unique(c("koma_ts", class(x)))
@@ -96,6 +124,12 @@ new_ets.mts <- function(x = stats::ts(), ...) {
       )
     }
   })
+  for (name in intersect(names(args), c("series_type", "method"))) {
+    # A vector of expressions holds one expression per series
+    if (!is.expression(args[[name]])) {
+      lapply(args[[name]], validate_ets_attribute, name = name)
+    }
+  }
 
   ts_obj <- x
   class(ts_obj) <- unique(c("koma_ts", class(x)))
@@ -111,7 +145,6 @@ new_ets.mts <- function(x = stats::ts(), ...) {
 #' Convert a stats::ts object to a koma_ts object
 #'
 #' @param x A time series object (default is an empty time series).
-#' @param ... Additional attributes.
 #' @return A koma_ts object.
 #' @examples
 #' x <- ts(1:8, start = c(2020, 1), frequency = 4)

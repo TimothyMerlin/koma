@@ -1,5 +1,9 @@
 # koma (development version)
 
+## Breaking changes
+
+* `ets()` and `as_ets()` now throw an error if `series_type` is not `"level"` or `"rate"`, or if `method` is not `"percentage"`, `"diff_log"`, `"none"` or an expression. Before, an invalid value was stored and only failed later, e.g. in `rate()` or `estimate()`.
+
 ## Documentation
 
 * The help pages of the `print()`, `summary()`, `format()`, `plot()`, `hdi()` and `hdr()` methods now have examples, and the vignettes named in `?estimate`, `?forecast` and `?system_of_equations` exist.
