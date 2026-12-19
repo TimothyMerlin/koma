@@ -1524,7 +1524,7 @@ its own dependent variable on the right-hand side", {
   )
 })
 
-test_that("system_of_equations rejects a lag/index spec with a stray extra
+test_that("system_of_equations rejects a lag or index spec with a stray extra
 colon instead of silently truncating it", {
   # is_valid_var()'s lag pattern ("\\.L\\([0-9:,]+\\)") accepts any run of
   # digits/colons/commas, so a malformed spec like "1:2:3" passes equation

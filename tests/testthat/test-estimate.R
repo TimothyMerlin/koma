@@ -1144,7 +1144,7 @@ test_that("estimate leaves koma_ts input untouched and reports no plain ts names
   expect_length(result$plain_ts_names, 0)
 })
 
-test_that("convert_ts_data_to_ets tags plain ts as rate/none and warns", {
+test_that("convert_ts_data_to_ets tags plain ts as rate and none and warns", {
   ts_data <- lapply(simulated_data$ts_data[c("consumption", "manufacturing", "service")], as.ts)
 
   expect_warning(
