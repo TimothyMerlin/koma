@@ -25,6 +25,11 @@
 #' @return A ggplot object, or a plotly object when `interactive = TRUE` and
 #'   plotly is available.
 #'
+#' @example man/examples/fit.R
+#' @examples
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   plot(hdr(fit), variables = "consumption")
+#' }
 #' @export
 plot.koma_estimate_hdr <- function(x, y = NULL, ...) {
   stopifnot(inherits(x, "koma_estimate_hdr"))

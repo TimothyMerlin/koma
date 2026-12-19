@@ -94,7 +94,7 @@ console-friendly overview of the estimated system.
 This function provides the option for parallel computing through
 the \code{future::plan()} function.
 For a detailed example on executing \code{estimate} in parallel, see the vignette:
-\code{vignette("parallel")}.
+\code{vignette("koma-parallel")}.
 For more details, see the
 \href{https://CRAN.R-project.org/package=future}{future package documentation}.
 }
@@ -150,7 +150,7 @@ print(fit)
 \itemize{
 \item To create a \code{koma_seq} object see \code{\link{system_of_equations}}.
 \item For a comprehensive example of using \code{estimate}, see
-\code{vignette("koma")}.
+\code{vignette("koma-getting-started")}.
 \item Related functions within the package that may be of interest:
 \code{\link{forecast}}.
 }

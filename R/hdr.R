@@ -241,6 +241,9 @@ hdr.default <- function(x,
 #' @param digits Number of digits to round numeric values. Default is 3.
 #'
 #' @return Invisibly returns `object`.
+#' @examples
+#' x <- c(rnorm(500, -2, 0.5), rnorm(500, 2, 0.5))
+#' summary(hdr(x, probs = c(0.5, 0.9)))
 #' @export
 summary.koma_hdr <- function(object, ..., digits = 3) {
   if (!inherits(object, "koma_hdr")) {
@@ -293,6 +296,9 @@ summary.koma_hdr <- function(object, ..., digits = 3) {
 #' @param ... Additional arguments forwarded to `summary.koma_hdr()`.
 #'
 #' @return Invisibly returns `x`.
+#' @examples
+#' x <- c(rnorm(500, -2, 0.5), rnorm(500, 2, 0.5))
+#' print(hdr(x, probs = c(0.5, 0.9)))
 #' @export
 print.koma_hdr <- function(x, ...) {
   summary(x, ...)
@@ -335,6 +341,9 @@ print.koma_hdr <- function(x, ...) {
 #' @return A list with class \code{c("koma_estimate_hdr", "koma_hdr")}
 #' containing HDR intervals per coefficient. The object also includes an
 #' `outliers` list with draws outside the largest HDR level.
+#' @example man/examples/fit.R
+#' @examples
+#' hdr(fit, variables = "consumption", probs = c(0.5, 0.9))
 #' @export
 hdr.koma_estimate <- function(x,
                               variables = NULL,
@@ -525,6 +534,9 @@ hdr.koma_estimate <- function(x,
 #' @return A list with class \code{c("koma_forecast_hdr", "koma_hdr")} containing
 #' HDR intervals per variable and horizon. The object also includes per-horizon
 #' modes, cutoff levels, and achieved masses.
+#' @example man/examples/forecast.R
+#' @examples
+#' hdr(fc, variables = "consumption", probs = c(0.5, 0.9))
 #' @export
 hdr.koma_forecast <- function(x,
                               variables = NULL,
@@ -667,6 +679,9 @@ hdr.koma_forecast <- function(x,
 #' @param digits Number of digits to round numeric values. Default is 3.
 #'
 #' @return Invisibly returns `object`.
+#' @example man/examples/forecast.R
+#' @examples
+#' summary(hdr(fc), variables = "consumption", horizon = 1)
 #' @export
 summary.koma_forecast_hdr <- function(object,
                                       ...,
@@ -757,6 +772,9 @@ summary.koma_forecast_hdr <- function(object,
 #' @param digits Number of digits to round numeric values. Default is 3.
 #'
 #' @return Invisibly returns `object`.
+#' @example man/examples/fit.R
+#' @examples
+#' summary(hdr(fit), variables = "consumption", params = "beta")
 #' @export
 summary.koma_estimate_hdr <- function(object,
                                       ...,

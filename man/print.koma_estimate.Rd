@@ -37,6 +37,18 @@ Invisibly returns \code{x} after printing.
 \description{
 Provides a concise, console-friendly overview of the estimated system.
 }
+\examples{
+data("simulated_sem")
+set.seed(11)
+
+fit <- estimate(
+  ts_data = simulated_sem$ts_data,
+  sys_eq = simulated_sem$sys_eq,
+  dates = simulated_sem$dates,
+  options = list(gibbs = list(ndraws = 10))
+)
+print(fit, variables = "consumption")
+}
 \seealso{
 \code{\link[=summary.koma_estimate]{summary.koma_estimate}} for
 detailed posterior summaries.

@@ -29,7 +29,7 @@
 #' (e.g. `y ~ 0 + x1`).
 #'
 #' For more details on the equation syntax, see
-#' \code{vignette("equations")}.
+#' \code{vignette("koma-equations")}.
 #'
 #' @param equations A character string or vector containing the system of
 #' equations. If a single string, equations are separated by commas or
@@ -203,6 +203,13 @@ is_system_of_equations <- function(x) {
 #' @param ... Additional arguments passed to or from other methods.
 #'
 #' @return A character vector of the formatted equations.
+#' @examples
+#' sys_eq <- system_of_equations(
+#'   "consumption ~ gdp + {0.8, 0.1} consumption.L(1),
+#'   gdp == 0.6*consumption + 0.4*investment",
+#'   exogenous_variables = "investment"
+#' )
+#' format(sys_eq)
 #' @export
 format.koma_seq <- function(x, ...) {
   parsed <- lapply(x$equations, split_eq)
@@ -285,6 +292,13 @@ split_eq <- function(eq) {
 #' @return No return value, called for side effects. Prints a formatted
 #'   representation of the system of equations to the console, with a
 #'   section header followed by each equation on its own line.
+#' @examples
+#' sys_eq <- system_of_equations(
+#'   "consumption ~ gdp + {0.8, 0.1} consumption.L(1),
+#'   gdp == 0.6*consumption + 0.4*investment",
+#'   exogenous_variables = "investment"
+#' )
+#' print(sys_eq)
 #' @export
 print.koma_seq <- function(x, ...) {
   cli::cli_h1("System of Equations")

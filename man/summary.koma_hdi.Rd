@@ -19,3 +19,6 @@ Invisibly returns \code{object}.
 \description{
 Prints HDI intervals for a single numeric sample.
 }
+\examples{
+summary(hdi(rnorm(1000), probs = c(0.5, 0.9)))
+}

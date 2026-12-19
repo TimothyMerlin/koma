@@ -65,7 +65,7 @@ To exclude the intercept, add \code{+0} or \code{-1} to the equation
 }
 
 For more details on the equation syntax, see
-\code{vignette("equations")}.
+\code{vignette("koma-equations")}.
 }
 
 \examples{

@@ -22,3 +22,11 @@ shown in front of the term they belong to, with the error-term prior last.
 Equation specific settings are read from \code{x$equation_settings} and appended
 in square brackets.
 }
+\examples{
+sys_eq <- system_of_equations(
+  "consumption ~ gdp + {0.8, 0.1} consumption.L(1),
+  gdp == 0.6*consumption + 0.4*investment",
+  exogenous_variables = "investment"
+)
+format(sys_eq)
+}

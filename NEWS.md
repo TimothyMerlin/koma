@@ -1,3 +1,9 @@
+# koma (development version)
+
+## Documentation
+
+* The help pages of the `print()`, `summary()`, `format()`, `plot()`, `hdi()` and `hdr()` methods now have examples, and the vignettes named in `?estimate`, `?forecast` and `?system_of_equations` exist.
+
 # koma 0.4.2
 
 ## Breaking changes

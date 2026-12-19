@@ -17,3 +17,6 @@ Invisibly returns \code{x}.
 \description{
 Delegates to \code{summary()} for console output.
 }
+\examples{
+print(hdi(rnorm(1000), probs = c(0.5, 0.9)))
+}

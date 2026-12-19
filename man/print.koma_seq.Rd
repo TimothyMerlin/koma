@@ -20,3 +20,11 @@ section header followed by each equation on its own line.
 This function prints an object of class \code{koma_seq}
 to ensure the equations are displayed in a readable format.
 }
+\examples{
+sys_eq <- system_of_equations(
+  "consumption ~ gdp + {0.8, 0.1} consumption.L(1),
+  gdp == 0.6*consumption + 0.4*investment",
+  exogenous_variables = "investment"
+)
+print(sys_eq)
+}

@@ -30,7 +30,7 @@
 #' This function provides the option for parallel computing through
 #' the `future::plan()` function.
 #' For a detailed example on executing `estimate` in parallel, see the vignette:
-#' \code{vignette("parallel")}.
+#' \code{vignette("koma-parallel")}.
 #' For more details, see the
 #' [future package documentation](https://CRAN.R-project.org/package=future).
 #'
@@ -101,7 +101,7 @@
 #' @seealso
 #' - To create a `koma_seq` object see \code{\link{system_of_equations}}.
 #' - For a comprehensive example of using `estimate`, see
-#'   \code{vignette("koma")}.
+#'   \code{vignette("koma-getting-started")}.
 #' - Related functions within the package that may be of interest:
 #'   \code{\link{forecast}}.
 #' @export
@@ -598,6 +598,9 @@ format.koma_estimate <- function(x,
 #' @return Invisibly returns `x` after printing.
 #' @seealso \code{\link[=summary.koma_estimate]{summary.koma_estimate}} for
 #'   detailed posterior summaries.
+#' @example man/examples/fit.R
+#' @examples
+#' print(fit, variables = "consumption")
 #' @export
 print.koma_estimate <- function(x,
                                 ...,
@@ -744,6 +747,9 @@ extract.koma_estimate <- function(model,
 #'   when `use_texreg` is FALSE. When `use_texreg` is TRUE and texreg is
 #'   installed, returns a texreg extract object that prints via
 #'   `screenreg()` when printed.
+#' @example man/examples/fit.R
+#' @examples
+#' summary(fit, variables = "consumption")
 #' @export
 summary.koma_estimate <- function(object, ...) {
   is_texreg_installed <- check_texreg_installed()

@@ -177,7 +177,7 @@
 #'
 #' @seealso
 #' - For a comprehensive example of using `forecast`, see
-#' \code{vignette("koma")}.
+#' \code{vignette("koma-getting-started")}.
 #' - Related functions within the package that may be of interest:
 #' \code{\link{estimate}}.
 #' @export
@@ -622,6 +622,9 @@ validate_forecast_output <- function(x, ...) {
 #'   its side effect of printing the selected forecast as a multivariate time
 #'   series (`mts`) to the console.
 #'
+#' @example man/examples/forecast.R
+#' @examples
+#' print(fc, variables = "consumption")
 #' @export
 print.koma_forecast <- function(x, ..., variables = NULL,
                                 central_tendency = NULL,
@@ -686,6 +689,9 @@ format.koma_forecast <- function(x, ...,
 #' @param digits Number of digits to round numeric values. Default is 3.
 #'
 #' @return Invisibly returns `object`.
+#' @example man/examples/forecast.R
+#' @examples
+#' summary(fc, variables = "consumption", horizon = 1)
 #' @export
 summary.koma_forecast <- function(object,
                                   ...,

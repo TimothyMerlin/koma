@@ -19,3 +19,7 @@ Invisibly returns \code{object}.
 \description{
 Prints HDR intervals for a single numeric sample.
 }
+\examples{
+x <- c(rnorm(500, -2, 0.5), rnorm(500, 2, 0.5))
+summary(hdr(x, probs = c(0.5, 0.9)))
+}

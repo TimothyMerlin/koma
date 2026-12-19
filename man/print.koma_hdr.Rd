@@ -17,3 +17,7 @@ Invisibly returns \code{x}.
 \description{
 Delegates to \code{summary()} for console output.
 }
+\examples{
+x <- c(rnorm(500, -2, 0.5), rnorm(500, 2, 0.5))
+print(hdr(x, probs = c(0.5, 0.9)))
+}

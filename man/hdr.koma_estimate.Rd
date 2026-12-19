@@ -70,3 +70,15 @@ containing HDR intervals per coefficient. The object also includes an
 Computes highest density regions (HDRs) for coefficient draws from a
 \code{koma_estimate} object.
 }
+\examples{
+data("simulated_sem")
+set.seed(11)
+
+fit <- estimate(
+  ts_data = simulated_sem$ts_data,
+  sys_eq = simulated_sem$sys_eq,
+  dates = simulated_sem$dates,
+  options = list(gibbs = list(ndraws = 10))
+)
+hdr(fit, variables = "consumption", probs = c(0.5, 0.9))
+}

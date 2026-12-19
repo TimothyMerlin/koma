@@ -112,6 +112,8 @@ hdi.default <- function(x, probs = c(0.5, 0.99), ...) {
 #' @param digits Number of digits to round numeric values. Default is 3.
 #'
 #' @return Invisibly returns `object`.
+#' @examples
+#' summary(hdi(rnorm(1000), probs = c(0.5, 0.9)))
 #' @export
 summary.koma_hdi <- function(object, ..., digits = 3) {
   if (!inherits(object, "koma_hdi")) {
@@ -171,6 +173,8 @@ summary.koma_hdi <- function(object, ..., digits = 3) {
 #' @param ... Additional arguments forwarded to `summary.koma_hdi()`.
 #'
 #' @return Invisibly returns `x`.
+#' @examples
+#' print(hdi(rnorm(1000), probs = c(0.5, 0.9)))
 #' @export
 print.koma_hdi <- function(x, ...) {
   summary(x, ...)
@@ -191,6 +195,9 @@ print.koma_hdi <- function(x, ...) {
 #'
 #' @return A list with class \code{c("koma_estimate_hdi", "koma_hdi")}
 #' containing HDI intervals per coefficient.
+#' @example man/examples/fit.R
+#' @examples
+#' hdi(fit, variables = "consumption", probs = c(0.5, 0.9))
 #' @export
 hdi.koma_estimate <- function(x,
                               variables = NULL,
@@ -342,6 +349,9 @@ hdi.koma_estimate <- function(x,
 #' @param digits Number of digits to round numeric values. Default is 3.
 #'
 #' @return Invisibly returns `object`.
+#' @example man/examples/fit.R
+#' @examples
+#' summary(hdi(fit), variables = "consumption", params = "beta")
 #' @export
 summary.koma_estimate_hdi <- function(object,
                                       ...,
@@ -374,6 +384,9 @@ summary.koma_estimate_hdi <- function(object,
 #' @return A list with class \code{c("koma_forecast_hdi", "koma_hdi")} containing
 #' HDI intervals per variable and horizon, along with per-horizon centers and
 #' achieved masses.
+#' @example man/examples/forecast.R
+#' @examples
+#' hdi(fc, variables = "consumption", probs = c(0.5, 0.9))
 #' @export
 hdi.koma_forecast <- function(x,
                               variables = NULL,
@@ -495,6 +508,9 @@ hdi.koma_forecast <- function(x,
 #' @param digits Number of digits to round numeric values. Default is 3.
 #'
 #' @return Invisibly returns `object`.
+#' @example man/examples/forecast.R
+#' @examples
+#' summary(hdi(fc), variables = "consumption", horizon = 1)
 #' @export
 summary.koma_forecast_hdi <- function(object,
                                       ...,

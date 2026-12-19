@@ -38,3 +38,15 @@ installed, returns a texreg extract object that prints via
 This function provides a summary for koma_estimate objects.
 It can return either a texreg object or an ASCII table.
 }
+\examples{
+data("simulated_sem")
+set.seed(11)
+
+fit <- estimate(
+  ts_data = simulated_sem$ts_data,
+  sys_eq = simulated_sem$sys_eq,
+  dates = simulated_sem$dates,
+  options = list(gibbs = list(ndraws = 10))
+)
+summary(fit, variables = "consumption")
+}
