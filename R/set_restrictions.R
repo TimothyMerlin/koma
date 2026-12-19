@@ -67,22 +67,24 @@ find_determined_identities <- function(restrictions, sys_eq) {
 
   horizons <- unlist(lapply(restrictions, `[[`, "horizon"))
   lag_pattern <- "^(.+)\\.L\\(([0-9]+)\\)$"
-  known <- vector("list", max(horizons))
-  determined <- list()
+  # an environment, since close_known() updates both elements
+  state <- new.env(parent = emptyenv())
+  state$known <- vector("list", max(horizons))
+  state$determined <- list()
 
-  for (h in seq_along(known)) {
+  for (h in seq_along(state$known)) {
     restricted <- names(restrictions)[vapply(
       restrictions, function(x) h %in% x$horizon, logical(1)
     )]
     is_known <- function(component) {
-      if (component %in% known[[h]]) {
+      if (component %in% state$known[[h]]) {
         return(TRUE)
       }
       if (grepl(lag_pattern, component)) {
         variable <- sub(lag_pattern, "\\1", component)
         lag <- as.integer(sub(lag_pattern, "\\2", component))
         # periods before the first horizon are observed
-        return(h - lag < 1 || variable %in% known[[h - lag]] ||
+        return(h - lag < 1 || variable %in% state$known[[h - lag]] ||
           !variable %in% sys_eq$endogenous_variables)
       }
       !component %in% sys_eq$endogenous_variables
@@ -95,11 +97,11 @@ find_determined_identities <- function(restrictions, sys_eq) {
     # unknown component of a known identity
     close_known <- function() {
       repeat {
-        candidates <- setdiff(names(identities), known[[h]])
+        candidates <- setdiff(names(identities), state$known[[h]])
         new <- candidates[vapply(candidates, function(identity) {
           !length(unknown_components(identity))
         }, logical(1))]
-        for (identity in intersect(known[[h]], names(identities))) {
+        for (identity in intersect(state$known[[h]], names(identities))) {
           unknown <- unknown_components(identity)
           if (length(unknown) == 1 && unknown %in% sys_eq$endogenous_variables) {
             new <- c(new, unknown)
@@ -112,23 +114,23 @@ find_determined_identities <- function(restrictions, sys_eq) {
         # restricted variables are known, so only restricted identities can
         # be new
         for (identity in intersect(new, restricted)) {
-          determined[[identity]] <<- c(determined[[identity]], h)
+          state$determined[[identity]] <- c(state$determined[[identity]], h)
         }
-        known[[h]] <<- c(known[[h]], new)
+        state$known[[h]] <- c(state$known[[h]], new)
       }
     }
 
-    known[[h]] <- setdiff(restricted, names(identities))
+    state$known[[h]] <- setdiff(restricted, names(identities))
     close_known()
     for (identity in intersect(restricted, names(identities))) {
-      if (!identity %in% known[[h]]) {
-        known[[h]] <- c(known[[h]], identity)
+      if (!identity %in% state$known[[h]]) {
+        state$known[[h]] <- c(state$known[[h]], identity)
         close_known()
       }
     }
   }
 
-  determined
+  state$determined
 }
 
 #' Drop Restrictions on Determined Identities

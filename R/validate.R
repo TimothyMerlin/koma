@@ -594,41 +594,46 @@ validate_sys_eq_priors <- function(sys_eq, call = rlang::caller_env()) {
       next
     }
     eq <- split_eq(equations[ix])
-    add_problem <- function(...) {
-      problems <<- c(problems, paste0(eq$lhs, ": ", ...))
-    }
+    problem <- function(...) paste0(eq$lhs, ": ", ...)
 
     if (eq$op == "==") {
-      add_problem("identities cannot have priors.")
+      problems <- c(problems, problem("identities cannot have priors."))
       next
     }
     prior_names <- names(priors_j)
     if (!is.list(priors_j) || is.null(prior_names) || any(!nzchar(prior_names))) {
-      add_problem("priors must be a list named by the terms they belong to.")
+      problems <- c(
+        problems,
+        problem("priors must be a list named by the terms they belong to.")
+      )
       next
     }
 
     terms <- c(strsplit(eq$rhs, "+", fixed = TRUE)[[1]], "epsilon")
     unknown <- setdiff(prior_names, terms)
     if (length(unknown) > 0) {
-      add_problem("no such term for prior ", paste(unknown, collapse = ", "), ".")
+      problems <- c(problems, problem(
+        "no such term for prior ", paste(unknown, collapse = ", "), "."
+      ))
     }
     duplicated_names <- unique(prior_names[duplicated(prior_names)])
     if (length(duplicated_names) > 0) {
-      add_problem("more than one prior for ", paste(duplicated_names, collapse = ", "), ".")
+      problems <- c(problems, problem(
+        "more than one prior for ", paste(duplicated_names, collapse = ", "), "."
+      ))
     }
     invalid <- unique(prior_names[!vapply(priors_j, is_valid_prior, logical(1))])
     invalid_coefficients <- setdiff(invalid, "epsilon")
     if (length(invalid_coefficients) > 0) {
-      add_problem(
+      problems <- c(problems, problem(
         "prior for ", paste(invalid_coefficients, collapse = ", "),
         " must be list(mean, variance) with a positive variance."
-      )
+      ))
     }
     if ("epsilon" %in% invalid) {
-      add_problem(
+      problems <- c(problems, problem(
         "error-term prior (epsilon) must be list(df, scale) with a positive scale."
-      )
+      ))
     }
   }
 

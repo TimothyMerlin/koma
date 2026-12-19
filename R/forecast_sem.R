@@ -135,7 +135,8 @@ forecast_sem <- function(sys_eq, estimates,
     # Warnings and errors are collected per draw and reported once below,
     # instead of being signalled for every draw on the workers.
     safe_draw_forecasts <- purrr::safely(function(draw_jx) {
-      warnings <- character(0)
+      collected <- new.env(parent = emptyenv())
+      collected$warnings <- character(0)
       result <- withCallingHandlers(
         forecast_draw(
           sys_eq, estimates, draw_jx,
@@ -146,11 +147,11 @@ forecast_sem <- function(sys_eq, estimates,
           varying_weights = varying_weights
         ),
         warning = function(w) {
-          warnings <<- c(warnings, conditionMessage(w))
+          collected$warnings <- c(collected$warnings, conditionMessage(w))
           invokeRestart("muffleWarning")
         }
       )
-      list(result = result, warnings = warnings)
+      list(result = result, warnings = collected$warnings)
     })
 
     suppressPackageStartupMessages(
