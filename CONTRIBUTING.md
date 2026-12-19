@@ -23,6 +23,15 @@ pak::pak(dependencies = TRUE)
 devtools::load_all()
 ```
 
+To work with the package versions in `renv.lock` instead, activate renv once:
+
+```r
+renv::activate()
+renv::restore()
+```
+
+This creates a local `.Rprofile`, which git ignores.
+
 ## Making changes
 
 - Document exported functions with roxygen2 (markdown syntax is enabled);

@@ -1,6 +1,8 @@
 variables:
   CI_RUN: "true"
   ERROR_LEVEL: "error"
+  # Activates renv, since .Rprofile is not in the repository
+  R_PROFILE_USER: "renv/activate.R"
 
 include:
   - project: KOF/pipeline-templates
