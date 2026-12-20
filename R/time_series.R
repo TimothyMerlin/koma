@@ -496,6 +496,7 @@ transform_koma_attrs <- function(attrs, op, template = NULL, ...) {
 }
 
 apply_koma_attrs <- function(x, attrs) {
+  class(x) <- unique(c("koma_ts", class(x)))
   if (!length(attrs)) {
     return(x)
   }
@@ -504,7 +505,6 @@ apply_koma_attrs <- function(x, attrs) {
   attr_names <- setdiff(names(attrs), "ets_attributes")
   attrs$ets_attributes <- attr_names
 
-  class(x) <- unique(c("koma_ts", class(x)))
   attributes(x) <- c(attributes(x), attrs)
   x
 }

@@ -157,6 +157,39 @@ test_that("koma_ts class operations", {
   expect_true(is.matrix(mat_conv))
 })
 
+test_that("operations keep the koma_ts class of series without attributes", {
+  uni <- stats::ts(1:8, start = c(2020, 1), frequency = 4)
+  multi <- stats::ts(matrix(1:8, ncol = 2), start = c(2020, 1), frequency = 4)
+
+  operations <- list(
+    add_scalar = function(x) x + 1,
+    scalar_first = function(x) 100 * x,
+    add_series = function(x) x + x,
+    negate = function(x) -x,
+    compare = function(x) x > 2,
+    diff = function(x) diff(x),
+    lag = function(x) stats::lag(x, -1),
+    window = function(x) stats::window(x, start = c(2020, 2)),
+    na_omit = function(x) stats::na.omit(x),
+    cumsum = function(x) cumsum(x),
+    cumprod = function(x) cumprod(x),
+    ta = function(x) tempdisagg::ta(x, conversion = "sum", to = "annual")
+  )
+
+  for (name in names(operations)) {
+    for (plain in list(uni, multi)) {
+      result <- operations[[name]](as_ets(plain))
+      expect_true(is_ets(result), info = name)
+      # the values are those of the plain series
+      expect_equal(
+        as.numeric(result), as.numeric(operations[[name]](plain)),
+        info = name
+      )
+      expect_length(get_custom_attributes(result), 0)
+    }
+  }
+})
+
 test_that("get_koma_attr_policy returns NULL when nothing is registered", {
   withr::defer(reset_koma_attr_policy("unregistered_attr_xyz"))
 

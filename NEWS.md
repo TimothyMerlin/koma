@@ -4,6 +4,10 @@
 
 * `ets()` and `as_ets()` now throw an error if `series_type` is not `"level"` or `"rate"`, or if `method` is not `"percentage"`, `"diff_log"`, `"none"` or an expression. Before, an invalid value was stored and only failed later, e.g. in `rate()` or `estimate()`.
 
+## Bug fixes
+
+* Arithmetic, comparisons, `diff()`, `window()`, `cumsum()`, `cumprod()` and `tempdisagg::ta()` now keep the `koma_ts` class of series without attributes. Before, they returned a plain `ts` (#164).
+
 ## Documentation
 
 * The help pages of the `print()`, `summary()`, `format()`, `plot()`, `hdi()` and `hdr()` methods now have examples, and the vignettes named in `?estimate`, `?forecast` and `?system_of_equations` exist.
