@@ -39,7 +39,8 @@ construct_balanced_data <- function(ts_data, endogenous_variables,
     ))
   }
   ##### Construct Y and X matrix
-  y_matrix <- as.matrix(truncated_ts_data[, endogenous_variables])
+  plain_data <- strip_koma_attrs(truncated_ts_data)
+  y_matrix <- as.matrix(plain_data[, endogenous_variables])
 
   number_of_observations <- dim(y_matrix)[1] # length of time series
 
@@ -52,7 +53,7 @@ construct_balanced_data <- function(ts_data, endogenous_variables,
     frequency = freq
   )
   if (length(total_exogenous_variables) > 1) {
-    x_matrix_without_constant <- truncated_ts_data[, total_exogenous_variables[-1]]
+    x_matrix_without_constant <- plain_data[, total_exogenous_variables[-1]]
     x_matrix <- as.matrix(cbind(constant_matrix, x_matrix_without_constant))
   } else {
     x_matrix <- as.matrix(constant_matrix)

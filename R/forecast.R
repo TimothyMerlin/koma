@@ -869,7 +869,7 @@ as_ets_list <- function(x, ts_data, central_tendency = NULL) {
   ts_list <- lapply(x, function(y) {
     for (k in seq_len(ncol(y))) {
       colname <- colnames(y)[k]
-      new_ts <- y[, colname]
+      new_ts <- strip_koma_attrs(y)[, colname]
       attributes(new_ts) <- c(
         attributes(new_ts),
         class = list(c("koma_ts", class(new_ts))),

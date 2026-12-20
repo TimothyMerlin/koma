@@ -200,36 +200,10 @@ as_list.mts <- function(x, ...) {
     ))
   }
 
-  x_attr <- get_custom_attributes(x)
-  ets_attributes <- x_attr["ets_attributes"]
-  x_attr["ets_attributes"] <- NULL
-
   out <- lapply(seq_len(ncol(x)), function(i) {
     tryCatch(
       {
-        out <- x[, i]
-
-        out <- stats::na.omit(out)
-        if (length(x_attr)) {
-          restored_attrs <- lapply(names(x_attr), function(attr_name) {
-            values <- x_attr[[attr_name]]
-            if (length(values) >= i) {
-              elem <- values[i]
-              if (is.expression(elem[[1]])) {
-                elem[[1]]
-              } else {
-                unlist(elem)
-              }
-            } else {
-              NA
-            }
-          })
-          names(restored_attrs) <- names(x_attr)
-          restored_attrs$ets_attributes <- names(restored_attrs)
-          out <- restore_koma_attrs(out, restored_attrs)
-        } else {
-          class(out) <- unique(c("koma_ts", class(out)))
-        }
+        out <- stats::na.omit(x[, i])
 
         # removing unnecessary attribute
         attributes(out)$na.action <- NULL
@@ -729,6 +703,36 @@ get_custom_attributes <- function(x) {
   }
 
   attributes(x)[unique(c(attr_names, "ets_attributes"))]
+}
+
+#' @export
+`[.koma_ts` <- function(x, i, j, drop = TRUE) {
+  result <- NextMethod("[")
+  # Selecting rows or elements drops the time information, as for ts
+  if (!missing(i) || !stats::is.ts(result)) {
+    return(result)
+  }
+
+  attrs <- get_custom_attributes(x)
+  if (stats::is.mts(x) && !missing(j)) {
+    columns <- stats::setNames(seq_len(ncol(x)), colnames(x))[j]
+    attrs <- select_series_attrs(attrs, unname(columns), ncol(x))
+  }
+  restore_koma_attrs(result, attrs)
+}
+
+# Select the attributes of some series of a multivariate series. An attribute
+# with one element per series is subset, any other is kept as it is.
+select_series_attrs <- function(attrs, columns, num_series) {
+  attr_names <- setdiff(names(attrs), "ets_attributes")
+  attrs[attr_names] <- lapply(attrs[attr_names], function(value) {
+    if (length(value) != num_series) {
+      return(value)
+    }
+    value <- value[columns]
+    if (length(columns) == 1 && is.list(value)) value[[1]] else value
+  })
+  attrs
 }
 
 #' @export

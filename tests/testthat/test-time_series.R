@@ -190,6 +190,158 @@ test_that("operations keep the koma_ts class of series without attributes", {
   }
 })
 
+test_that("selecting columns keeps the class and the attributes of the series", {
+  values <- matrix(
+    c(NA, 2:12),
+    ncol = 3, dimnames = list(NULL, c("a", "b", "c"))
+  )
+  series <- function(data, ...) {
+    ets(data, start = c(2020, 1), frequency = 4, ...)
+  }
+  growth <- expression(diff(x))
+  x <- series(
+    values,
+    series_type = c("level", "rate", "level"),
+    method = list("diff_log", growth, "none")
+  )
+
+  # one column, by name and by position
+  a <- series(values[, "a"], series_type = "level", method = "diff_log")
+  b <- series(values[, "b"], series_type = "rate", method = growth)
+  expect_identical(x[, "a"], a)
+  expect_identical(x[, 1], a)
+  expect_identical(x[, "b"], b)
+  expect_identical(x[, 2], b)
+
+  # one column, as a matrix
+  expect_identical(
+    x[, "b", drop = FALSE],
+    series(
+      values[, "b", drop = FALSE],
+      series_type = "rate", method = growth
+    )
+  )
+
+  # several columns, in the order selected
+  ca <- series(
+    values[, c("c", "a")],
+    series_type = c("level", "level"), method = list("none", "diff_log")
+  )
+  expect_identical(x[, c("c", "a")], ca)
+  expect_identical(x[, c(3, 1)], ca)
+  bc <- series(
+    values[, c("b", "c")],
+    series_type = c("rate", "level"), method = list(growth, "none")
+  )
+  expect_identical(x[, -1], bc)
+  expect_identical(x[, c(FALSE, TRUE, TRUE)], bc)
+
+  # all columns
+  expect_identical(x[, ], x)
+})
+
+test_that("rate() and level() work on a selected column", {
+  values <- matrix(1:8, ncol = 2, dimnames = list(NULL, c("a", "b")))
+  x <- ets(
+    values,
+    start = c(2020, 1), frequency = 4,
+    series_type = "level", method = "diff_log"
+  )
+  a <- ets(
+    values[, "a"],
+    start = c(2020, 1), frequency = 4,
+    series_type = "level", method = "diff_log"
+  )
+
+  expect_identical(rate(x[, "a"]), rate(a))
+  expect_identical(level(x[, "a"]), level(a))
+})
+
+test_that("selecting columns keeps the class of series without attributes", {
+  plain <- stats::ts(
+    matrix(1:8, ncol = 2, dimnames = list(NULL, c("a", "b"))),
+    start = c(2020, 1), frequency = 4
+  )
+  x <- as_ets(plain)
+
+  expect_identical(x[, "a"], as_ets(plain[, "a"]))
+  expect_identical(x[, 2:1], as_ets(plain[, 2:1]))
+  expect_identical(x[, "a", drop = FALSE], as_ets(plain[, "a", drop = FALSE]))
+})
+
+test_that("selecting columns and as_list() keep custom attributes", {
+  flag <- function(x) stats::ts(x, start = c(2020, 1), frequency = 4)
+  series <- function(data, ...) {
+    ets(data, start = c(2020, 1), frequency = 4, ...)
+  }
+  a <- series(
+    1:4,
+    unit = "CHF", anker = c(1, 2019.75),
+    flag = flag(c(TRUE, FALSE, TRUE, TRUE)), meta = list(id = 1, source = "x")
+  )
+  b <- series(
+    5:8,
+    unit = "EUR", anker = c(3, 2019.75),
+    flag = flag(c(FALSE, FALSE, TRUE, TRUE)), meta = list(id = 2, source = "y")
+  )
+  x <- as_mets(list(a = a, b = b))
+
+  expect_identical(x[, "a"], a)
+  expect_identical(x[, "b"], b)
+  expect_identical(x[, c("b", "a")], as_mets(list(b = b, a = a)))
+  expect_identical(as_list(x), list(a = a, b = b))
+
+  # an attribute that is not stored per series is kept as it is
+  attr(x, "note") <- c("p", "q", "r")
+  attr(x, "ets_attributes") <- c(attr(x, "ets_attributes"), "note")
+  expect_identical(attr(x[, "b"], "note"), c("p", "q", "r"))
+  expect_identical(attr(as_list(x)$b, "note"), c("p", "q", "r"))
+
+  # the attributes of a single series are not stored per series
+  one <- series(matrix(1:4, ncol = 1), anker = c(1, 2019.75))
+  expect_identical(attr(one[, 1], "anker"), c(1, 2019.75))
+})
+
+test_that("as_list() applies the na_omit policy of an attribute", {
+  withr::defer(reset_koma_attr_policy("flag"))
+  set_koma_attr_policy(
+    "flag",
+    na_omit = function(value, attr, template = NULL, ...) {
+      align_koma_attr(value, template = template)
+    }
+  )
+  flag <- stats::ts(
+    c(TRUE, FALSE, TRUE, TRUE),
+    start = c(2020, 1), frequency = 4
+  )
+  x <- ets(
+    matrix(c(NA, 2:8), ncol = 2, dimnames = list(NULL, c("a", "b"))),
+    start = c(2020, 1), frequency = 4, flag = list(flag, flag)
+  )
+
+  expect_identical(
+    attr(as_list(x)$a, "flag"), stats::window(flag, start = c(2020, 2))
+  )
+  expect_identical(attr(as_list(x)$b, "flag"), flag)
+})
+
+test_that("selecting rows or elements gives the same result as for ts", {
+  plain <- stats::ts(
+    matrix(1:8, ncol = 2, dimnames = list(NULL, c("a", "b"))),
+    start = c(2020, 1), frequency = 4
+  )
+  x <- as_ets(plain, series_type = "level", method = "diff_log")
+
+  expect_identical(x[1:2, ], plain[1:2, ])
+  expect_identical(x[1:2, "a"], plain[1:2, "a"])
+  expect_identical(x[2, 1], plain[2, 1])
+  expect_identical(x[1:4], plain[1:4])
+  expect_identical(x[x > 2], plain[plain > 2])
+
+  uni <- as_ets(plain[, "a"], series_type = "level", method = "diff_log")
+  expect_identical(uni[1:3], plain[, "a"][1:3])
+})
+
 test_that("get_koma_attr_policy returns NULL when nothing is registered", {
   withr::defer(reset_koma_attr_policy("unregistered_attr_xyz"))
 

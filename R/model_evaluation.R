@@ -335,8 +335,8 @@ run_model_iteration <- function(param, summary, approximate,
 #' @return List of errors
 #' @keywords internal
 calculate_error <- function(forecasts, realized, variables) {
-  realized <- realized[, variables, drop = FALSE]
-  forecasts <- forecasts[, variables, drop = FALSE]
+  realized <- strip_koma_attrs(realized)[, variables, drop = FALSE]
+  forecasts <- strip_koma_attrs(forecasts)[, variables, drop = FALSE]
   errors <- as.data.frame((realized - forecasts)^2)
   colnames(errors) <- variables
 
