@@ -32,7 +32,7 @@
 #' In each iteration, a quarter is added to both the in-sample data and to
 #' `dates$forecast$start`.
 #'
-#' @return DataFrame containing the RMSE of the selected Variables up to the
+#' @return A `data.frame` containing the RMSE of the selected variables up to the
 #' desired horizon.
 #'
 #' @examples

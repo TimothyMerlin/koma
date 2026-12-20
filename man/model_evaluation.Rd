@@ -70,7 +70,7 @@ Dates use the frequency of the data: for quarterly data,
 \code{ts} must have the frequency of the data.}
 }
 \value{
-DataFrame containing the RMSE of the selected Variables up to the
+A \code{data.frame} containing the RMSE of the selected variables up to the
 desired horizon.
 }
 \description{
