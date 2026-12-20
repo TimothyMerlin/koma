@@ -220,6 +220,15 @@ fit <- estimate(
 fc <- forecast(fit, dates = dates)
 print(fc)
 
+# Conditional forecast: set the growth rates of consumption in the first two
+# quarters.
+fc_conditional <- forecast(
+  fit,
+  dates = dates,
+  restrictions = list(consumption = list(value = c(0.5, 0.4), horizon = 1:2))
+)
+print(fc_conditional, variables = "consumption")
+
 }
 \seealso{
 \itemize{
