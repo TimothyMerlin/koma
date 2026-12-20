@@ -301,6 +301,9 @@ test_that("draw_gamma_j_informative handles a target that is not a number", {
 })
 
 test_that("draw_parameters_j_informative with diffuse priors", {
+  # Quantiles of a short chain depend on the BLAS/LAPACK implementation
+  skip_on_cran()
+
   y_matrix <- simulated_data$y_matrix
   x_matrix <- simulated_data$x_matrix
   character_gamma_matrix <- simulated_data$character_gamma_matrix
@@ -400,6 +403,8 @@ test_that("draw_parameters_j_informative with diffuse priors", {
 })
 
 test_that("draw_parameters_j_informative with diffuse priors and no gamma priors", {
+  # Quantiles of a short chain depend on the BLAS/LAPACK implementation
+  skip_on_cran()
   skip_on_os("mac")
   skip_on_os("windows")
 

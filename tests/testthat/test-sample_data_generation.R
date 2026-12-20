@@ -1,4 +1,7 @@
 test_that("generate_sample_data returns the correct y and x matrices", {
+  # Exact values depend on the eigenvector signs returned by LAPACK
+  skip_on_cran()
+
   # set seed to generate the same multivariate distribution
   set.seed(3)
 

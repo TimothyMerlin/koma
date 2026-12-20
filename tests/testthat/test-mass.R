@@ -65,6 +65,9 @@ specific covariance matrix", {
 
 test_that("multivariate_norm returns correct values with set seed when
 covariance matrix is the identity matrix", {
+  # Exact values depend on the eigenvector signs returned by LAPACK
+  skip_on_cran()
+
   mu <-
     structure(c(
       1.28292792437263, 0.494181488603918, 0.200331967377298,

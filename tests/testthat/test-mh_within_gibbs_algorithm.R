@@ -498,7 +498,10 @@ test_that("draw_omega_j correctly returns the Omega", {
 # Test Theta j
 test_that("draw_theta_j returns the correct theta_jw and beta_jw in
 the one endogenous variables case", {
+  # Exact values depend on the eigenvector signs returned by LAPACK
+  skip_on_cran()
   skip_on_os("mac")
+
   y_matrix <- simulated_data$y_matrix
   x_matrix <- simulated_data$x_matrix
   character_gamma_matrix <- simulated_data$character_gamma_matrix
@@ -548,6 +551,9 @@ the one endogenous variables case", {
 
 test_that("draw_theta_j returns the correct theta_jw and beta_jw in
 the no endogenous variables case", {
+  # Exact values depend on the eigenvector signs returned by LAPACK
+  skip_on_cran()
+
   y_matrix <- simulated_data$y_matrix
   x_matrix <- simulated_data$x_matrix
   character_gamma_matrix <- simulated_data$character_gamma_matrix
