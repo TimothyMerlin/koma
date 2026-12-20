@@ -172,6 +172,10 @@ values.
   projection models with model-consistent expectations, which koma does
   not support.
 
+## Citation
+
+To cite koma in publications, use the output of `citation("koma")`.
+
 ## Contributing
 
 Contributions are welcome! See

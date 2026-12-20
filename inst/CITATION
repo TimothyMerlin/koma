@@ -1,0 +1,11 @@
+# Publication date on CRAN, otherwise the build date or today
+date <- c(meta[["Date/Publication"]], meta[["Packaged"]], format(Sys.Date()))[1]
+
+bibentry(
+  bibtype = "Manual",
+  title = "koma: Bayesian Simultaneous Equation Models for Forecasting",
+  author = c(person("Samad", "Sarferaz"), person("Merlin", "Scherer")),
+  year = substr(date, 1, 4),
+  note = paste("R package version", meta[["Version"]]),
+  doi = "10.32614/CRAN.package.koma"
+)
