@@ -76,6 +76,16 @@ Describe what changed and why, link any related issue, and make sure CI
 (R CMD check, test coverage) passes. Squash or clean up the commit history
 if it accumulated a lot of "wip" commits along the way.
 
+## Use of generative AI
+
+Claude Code (Anthropic) was used as a coding assistant for code, including the
+sampler, as well as tests, documentation and code review. AI-assisted and
+hand-written changes are mixed and not marked in the git history. The
+statistical method follows Rathke and Sarferaz; the model class, the design of
+the package and its interface are the authors' decisions. The authors reviewed
+all AI-assisted changes, checked them with the test suite and `R CMD check`,
+and take full responsibility for the package.
+
 ## Release process (maintainers)
 
 1. `usethis::use_version()` to bump the version in `DESCRIPTION`.
