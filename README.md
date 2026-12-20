@@ -174,7 +174,8 @@ values.
 
 ## Citation
 
-To cite koma in publications, use the output of `citation("koma")`.
+To cite koma in publications, use the output of `citation("koma")`. The
+estimation method follows a working paper by Rathke and Sarferaz.
 
 ## Contributing
 

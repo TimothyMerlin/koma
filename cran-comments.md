@@ -20,7 +20,7 @@ contemporaneous value, and adds new features. See NEWS.md for details.
 0 errors | 0 warnings | 0 notes
 
 * If flagged, "Rathke" and "Sarferaz" in the DESCRIPTION are proper names
-  (surnames of the authors of the referenced forthcoming paper) and are
+  (surnames of the authors of the referenced working paper) and are
   spelled correctly.
 
 ## Reverse dependencies
