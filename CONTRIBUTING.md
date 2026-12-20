@@ -39,6 +39,8 @@ This creates a local `.Rprofile`, which git ignores.
   the regenerated files in `man/` and `NAMESPACE`.
 - Add or update tests in `tests/testthat/` for any behavior change. Tests use
   testthat 3e; wrap slow/full MCMC end-to-end tests with `skip_on_cran()`.
+  Also use `skip_on_cran()` for tests that compare seeded draws with stored
+  numbers: the draws depend on the BLAS/LAPACK implementation.
 - Add a bullet to the top (unreleased) section of `NEWS.md` describing the
   change from a user's perspective. Flag any breaking change explicitly.
 
@@ -84,3 +86,17 @@ if it accumulated a lot of "wip" commits along the way.
    git tag -f latest
    ```
 4. Push commits and tags: `git push && git push origin --tags`.
+
+### Checks before a CRAN submission
+
+Push the release branch, then run the checks on these platforms and list them
+in `cran-comments.md`:
+
+```r
+rhub::rhub_check(platforms = c("linux", "macos-arm64", "gcc16", "blis", "mkl"))
+devtools::check_win_devel()
+```
+
+`gcc16` (OpenBLAS), `blis` and `mkl` cover the BLAS/LAPACK implementations of
+CRAN's [additional checks](https://www.stats.ox.ac.uk/pub/bdr/Rblas/README.txt),
+which CRAN runs only after a package is accepted.
