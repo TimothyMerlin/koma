@@ -167,5 +167,9 @@ for the development setup and pull request process. Bug reports and feature
 requests are welcome via
 [GitHub issues](https://github.com/TimothyMerlin/koma/issues).
 
+Please note that koma has a
+[code of conduct](https://github.com/TimothyMerlin/koma/blob/main/CODE_OF_CONDUCT.md).
+By contributing, you agree to follow it.
+
 Generative AI was used in the development of koma, see
 [Use of generative AI](https://github.com/TimothyMerlin/koma/blob/main/CONTRIBUTING.md#use-of-generative-ai).
