@@ -659,6 +659,12 @@ print.koma_estimate <- function(x,
 #'     options = list(gibbs = list(ndraws = 10))
 #'   )
 #'   texreg::extract(fit, variables = "consumption")
+#'
+#'   # The same without the texreg generic, here with the median
+#'   extract.koma_estimate(
+#'     fit,
+#'     variables = "consumption", central_tendency = "median"
+#'   )
 #' }
 #' @seealso \code{\link[=summary.koma_estimate]{summary.koma_estimate}} for
 #'   summary output with optional \pkg{texreg} formatting.

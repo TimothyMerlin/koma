@@ -51,6 +51,12 @@ if (requireNamespace("texreg", quietly = TRUE)) {
     options = list(gibbs = list(ndraws = 10))
   )
   texreg::extract(fit, variables = "consumption")
+
+  # The same without the texreg generic, here with the median
+  extract.koma_estimate(
+    fit,
+    variables = "consumption", central_tendency = "median"
+  )
 }
 }
 \seealso{
