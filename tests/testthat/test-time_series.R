@@ -362,6 +362,31 @@ test_that("lm() takes a koma_ts as response", {
   }
 })
 
+test_that("operations on fitted values and residuals of lm() return plain values", {
+  plain <- stats::ts(c(2, 4, 5, 4, 6, 9), start = c(2020, 1), frequency = 4)
+  response <- as_ets(plain, series_type = "level", method = "diff_log")
+  regressor <- c(1, 3, 2, 5, 4, 6)
+
+  fit <- stats::lm(response ~ regressor)
+  expected <- stats::lm(plain ~ regressor)
+  for (extract in list(stats::fitted, stats::resid)) {
+    expect_equal(
+      as.numeric(diff(extract(fit))), as.numeric(diff(extract(expected)))
+    )
+    expect_equal(
+      as.numeric(stats::na.omit(extract(fit))),
+      as.numeric(stats::na.omit(extract(expected)))
+    )
+    # without time information, there is no time series to rebuild
+    for (accumulate in list(cumsum, cumprod)) {
+      result <- accumulate(extract(fit))
+      expect_false(is_ets(result))
+      expect_false(stats::is.ts(result))
+      expect_equal(as.numeric(result), as.numeric(accumulate(extract(expected))))
+    }
+  }
+})
+
 test_that("get_koma_attr_policy returns NULL when nothing is registered", {
   withr::defer(reset_koma_attr_policy("unregistered_attr_xyz"))
 

@@ -484,7 +484,7 @@ apply_koma_attrs <- function(x, attrs) {
 }
 
 rebuild_ts_like <- function(result, template) {
-  if (stats::is.ts(result)) {
+  if (stats::is.ts(result) || !stats::is.ts(template)) {
     return(result)
   }
 
@@ -639,10 +639,17 @@ strip_koma_attrs <- function(x) {
 #'
 #' @param x A time series object.
 #' @param attrs A named list of custom attributes.
-#' @return A `koma_ts` object.
+#' @return A `koma_ts` object, or `x` without the `koma_ts` class if `x` is
+#'   not a time series.
 #' @keywords internal
 restore_koma_attrs <- function(x, attrs) {
-  stopifnot(stats::is.ts(x), is.list(attrs))
+  stopifnot(is.list(attrs))
+  # Results without time information, e.g. the residuals of lm(), are no
+  # koma_ts
+  if (!stats::is.ts(x)) {
+    oldClass(x) <- setdiff(oldClass(x), "koma_ts")
+    return(x)
+  }
 
   apply_koma_attrs(x, attrs)
 }

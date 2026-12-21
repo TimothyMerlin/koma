@@ -12,7 +12,8 @@ restore_koma_attrs(x, attrs)
 \item{attrs}{A named list of custom attributes.}
 }
 \value{
-A \code{koma_ts} object.
+A \code{koma_ts} object, or \code{x} without the \code{koma_ts} class if \code{x} is
+not a time series.
 }
 \description{
 Restore custom metadata onto a time series
