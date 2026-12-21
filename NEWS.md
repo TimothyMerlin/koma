@@ -3,6 +3,7 @@
 ## Breaking changes
 
 * `ets()` and `as_ets()` now throw an error if `series_type` is not `"level"` or `"rate"`, or if `method` is not `"percentage"`, `"diff_log"`, `"none"` or an expression. Before, an invalid value was stored and only failed later, e.g. in `rate()` or `estimate()`.
+* Selected columns of a multivariate `koma_ts` now keep their attributes (see below), so arithmetic between two columns whose attributes differ, e.g. `r[, "a"] - r[, "b"]` on the result of `rate()`, now throws an error, as it already did for separate series. Before, it returned a plain `ts`. Use `as.ts()` on the columns, or `set_koma_attr_policy()`, to combine them (#166).
 
 ## Bug fixes
 
