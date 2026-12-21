@@ -636,6 +636,25 @@ test_that("ets and as_ets accept all valid series_type and method values", {
   expect_equal(attr(as_ets(mts_obj, method = expr), "method"), list(expr, expr))
 })
 
+test_that("ets and as_ets take a single value given as a list", {
+  ts_obj <- stats::ts(1:4, start = c(2020, 1), frequency = 4)
+  mts_obj <- stats::ts(matrix(1:8, ncol = 2), start = c(2020, 1), frequency = 4)
+  expr <- expression(diff(x))
+
+  expect_identical(
+    as_ets(ts_obj, series_type = list("level"), method = list("none")),
+    as_ets(ts_obj, series_type = "level", method = "none")
+  )
+  expect_identical(
+    as_ets(mts_obj, series_type = list("level"), method = list("none")),
+    as_ets(mts_obj, series_type = "level", method = "none")
+  )
+  expect_identical(
+    as_ets(mts_obj, method = list(expr)),
+    as_ets(mts_obj, method = expr)
+  )
+})
+
 test_that("ts rate and level", {
   # Create a multivariate time series in growth rate form
   ts_obj <- stats::ts(c(2, -1, 3, -2), frequency = 4, start = c(2019, 1))

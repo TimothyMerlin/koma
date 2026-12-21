@@ -78,11 +78,22 @@ validate_ets_attribute <- function(value, name) {
   }
 }
 
+# A single `series_type` or `method` may be given as a list, e.g. list("none")
+unwrap_single_attributes <- function(args) {
+  for (name in intersect(names(args), c("series_type", "method"))) {
+    value <- args[[name]]
+    if (is.list(value) && length(value) == 1) {
+      args[name] <- list(value[[1]])
+    }
+  }
+  args
+}
+
 #' @importFrom stats is.ts
 #' @exportS3Method
 new_ets.ts <- function(x = stats::ts(), ...) {
   stopifnot(stats::is.ts(x))
-  args <- list(...)
+  args <- unwrap_single_attributes(list(...))
   for (name in intersect(names(args), c("series_type", "method"))) {
     validate_ets_attribute(args[[name]], name)
   }
@@ -106,7 +117,7 @@ new_ets.mts <- function(x = stats::ts(), ...) {
   num_series <- ncol(x)
 
   # Ensure type and method are vectors of the correct length
-  args <- list(...)
+  args <- unwrap_single_attributes(list(...))
   args <- lapply(args, function(x) {
     if (length(x) == 1) {
       rep(list(x), num_series)
