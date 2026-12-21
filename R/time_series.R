@@ -746,6 +746,11 @@ Ops.koma_ts <- function(e1, e2 = NULL) {
     do.call(.Generic, list(lhs, rhs))
   }
 
+  # lm() drops the time information of the response but keeps its class
+  if (!stats::is.ts(result)) {
+    return(result)
+  }
+
   merged_attrs <- merge_koma_attrs(e1, e2, op = .Generic, template = result)
   restore_koma_attrs(result, merged_attrs)
 }

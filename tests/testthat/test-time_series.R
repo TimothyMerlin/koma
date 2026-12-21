@@ -342,6 +342,26 @@ test_that("selecting rows or elements gives the same result as for ts", {
   expect_identical(uni[1:3], plain[, "a"][1:3])
 })
 
+test_that("lm() takes a koma_ts as response", {
+  plain <- stats::ts(
+    cbind(a = c(2, 4, 5, 4, 6, 9), b = c(1, 2, 3, 5, 4, 6)),
+    start = c(2020, 1), frequency = 4
+  )
+  x <- as_ets(plain,
+    series_type = c("level", "rate"), method = c("diff_log", "none")
+  )
+  uni <- as_ets(plain[, "a"], series_type = "level", method = "diff_log")
+  regressor <- c(1, 3, 2, 5, 4, 6)
+
+  expected <- stats::lm(plain[, "a"] ~ regressor)
+  for (response in list(uni, x[, "a"])) {
+    fit <- stats::lm(response ~ regressor)
+    expect_equal(stats::coef(fit), stats::coef(expected))
+    expect_equal(as.numeric(stats::fitted(fit)), as.numeric(stats::fitted(expected)))
+    expect_equal(as.numeric(stats::resid(fit)), as.numeric(stats::resid(expected)))
+  }
+})
+
 test_that("get_koma_attr_policy returns NULL when nothing is registered", {
   withr::defer(reset_koma_attr_policy("unregistered_attr_xyz"))
 

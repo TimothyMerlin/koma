@@ -7,7 +7,8 @@
 ## Bug fixes
 
 * Arithmetic, comparisons, `diff()`, `window()`, `cumsum()`, `cumprod()` and `tempdisagg::ta()` now keep the `koma_ts` class of series without attributes. Before, they returned a plain `ts` (#164).
-* Selecting columns of a multivariate `koma_ts`, e.g. `x[, "gdp"]`, now keeps the `koma_ts` class and the attributes of the selected series, so that `rate()` and `level()` work on the result. Before, it returned a plain `ts` (#165).
+* Selecting columns of a multivariate `koma_ts`, e.g. `x[, "gdp"]`, now keeps the `koma_ts` class and the attributes of the selected series, so that `rate()` and `level()` work on the result. Before, it returned a plain `ts` (#165). Arithmetic between a selected column and a plain `ts` therefore now warns about incompatible methods, as for any `koma_ts`; convert the plain series with `as_ets()` to avoid it.
+* `lm()` now accepts a `koma_ts` as the response. Before, it failed with `stats::is.ts(x) is not TRUE`.
 * `as_list()` now keeps attributes that are time series or lists as they are and applies the `na_omit` policies set with `set_koma_attr_policy()`. Before, it converted such attributes to plain vectors (#165).
 
 ## Documentation
